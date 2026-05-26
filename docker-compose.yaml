@@ -1,0 +1,39 @@
+services:
+# db service for zentao
+  zentao-db:
+    image: mariadb:10.6
+    container_name: zentao-db
+    ports:
+      - '3306:3306'
+    volumes:
+      - ./data/zentao-mysql:/var/lib/mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=aponder4zentao
+      - MYSQL_DATABASE=zentao
+    networks:
+      - zentao-net
+# zentao service
+  zentao:
+    image: easysoft/zentao:22.1
+    container_name: zentao
+    ports:
+      - '80:80'
+    volumes:
+      - ./data/zentao-file:/data
+    depends_on:
+      - zentao-db
+    environment:
+      - ZT_MYSQL_HOST=zentao-db
+      - ZT_MYSQL_PORT=3306
+      - ZT_MYSQL_USER=root
+      - ZT_MYSQL_PASSWORD=aponder4zentao
+      - ZT_MYSQL_DB=zentao
+      - PHP_MAX_EXECUTION_TIME=120
+      - PHP_MEMORY_LIMIT=512M
+      - PHP_POST_MAX_SIZE=128M
+      - PHP_UPLOAD_MAX_FILESIZE=128M
+    networks:
+      - zentao-net
+networks:
+  zentao-net:
+    driver: bridge
